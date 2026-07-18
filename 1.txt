@@ -1,0 +1,137 @@
+-- 1. Удаляем базу, если она уже существует (чтобы начать с чистого листа)
+DROP DATABASE IF EXISTS GameWikiDB;
+GO
+
+-- 2. Создаем базу с правильной кириллической кодировкой
+CREATE DATABASE GameWikiDB
+COLLATE Cyrillic_General_CI_AS;
+GO
+
+USE GameWikiDB;
+GO
+
+-- ==========================================
+-- СОЗДАНИЕ ТАБЛИЦ
+-- ==========================================
+
+-- Таблица "Пользователи" (для авторизации)
+CREATE TABLE Users (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Username NVARCHAR(50) UNIQUE NOT NULL,
+    Password NVARCHAR(50) NOT NULL,
+    Role NVARCHAR(20) NOT NULL DEFAULT 'User'
+);
+
+-- Таблица "Мобы"
+CREATE TABLE Mobs (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Health INT,
+    Description NVARCHAR(MAX)
+);
+
+-- Таблица "Биомы"
+CREATE TABLE Biomes (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Temperature NVARCHAR(50),
+    Description NVARCHAR(MAX)
+);
+
+-- Таблица "Предметы"
+CREATE TABLE Items (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    ItemType NVARCHAR(50),
+    Description NVARCHAR(MAX)
+);
+
+-- Таблица "Строительство" (Блоки)
+CREATE TABLE Building (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Material NVARCHAR(50),
+    BlastResistance FLOAT
+);
+
+-- Таблица "Экипировка"
+CREATE TABLE Equipment (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Durability INT,
+    DefenseOrDamage INT
+);
+
+-- Таблица "Природа"
+CREATE TABLE Nature (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    GrowthTime NVARCHAR(50)
+);
+
+-- Таблица "Игрок"
+CREATE TABLE PlayerStats (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    StatName NVARCHAR(100) NOT NULL,
+    StatValue INT
+);
+GO
+
+-- ==========================================
+-- ЗАПОЛНЕНИЕ ДАННЫМИ
+-- ==========================================
+
+-- Создаем главного админа (Логин: admin, Пароль: admin123)
+INSERT INTO Users (Username, Password, Role) VALUES (N'admin', N'admin123', N'Admin');
+
+-- Добавляем Мобов
+INSERT INTO Mobs (Name, Health, Description) VALUES 
+(N'Зомби', 20, N'Враждебный моб ближнего боя. Горит на солнце.'),
+(N'Скелет', 20, N'Враждебный моб, вооруженный луком. Горит на солнце.'),
+(N'Эндермен', 40, N'Нейтральный моб. Телепортируется и атакует, если посмотреть ему в глаза.'),
+(N'Свинья', 10, N'Дружелюбный моб. Источник сырой свинины.'),
+(N'Корова', 10, N'Дружелюбный моб. Дает говядину, кожу и молоко (если использовать ведро).');
+
+-- Добавляем Биомы
+INSERT INTO Biomes (Name, Temperature, Description) VALUES 
+(N'Пустыня', N'Жаркая', N'Песчаный биом без осадков. Здесь растут кактусы и генерируются храмы.'),
+(N'Тайга', N'Холодная', N'Хвойный лес с папоротниками. Часто спавнятся волки и лисы.'),
+(N'Джунгли', N'Теплая', N'Густой лес с огромными деревьями, лианами и попугаями.'),
+(N'Незер (Ад)', N'Очень жаркая', N'Опасное измерение, заполненное лавой, адским камнем и агрессивными мобами.');
+
+-- Добавляем Предметы
+INSERT INTO Items (Name, ItemType, Description) VALUES 
+(N'Железный слиток', N'Материал', N'Выплавляется из железной руды. Основа для крафта брони и инструментов.'),
+(N'Палка', N'Материал', N'Создается из досок. Является рукоятью для большинства инструментов.'),
+(N'Ведро', N'Инструмент', N'Позволяет переносить жидкости: воду, лаву или молоко.'),
+(N'Эндер-жемчуг', N'Материал', N'Выпадает из эндерменов. Нужен для телепортации и крафта Ока Края.');
+
+-- Добавляем Строительство
+INSERT INTO Building (Name, Material, BlastResistance) VALUES 
+(N'Булыжник', N'Камень', 6.0),
+(N'Дубовые доски', N'Дерево', 3.0),
+(N'Стекло', N'Стекло', 0.3),
+(N'Обсидиан', N'Камень', 1200.0);
+
+-- Добавляем Экипировку
+INSERT INTO Equipment (Name, Durability, DefenseOrDamage) VALUES 
+(N'Железный меч', 250, 6),
+(N'Алмазная кираса', 528, 8),
+(N'Щит', 336, 0),
+(N'Алмазная кирка', 1561, 5),
+(N'Железная лопата', 250, 4);
+
+-- Добавляем Природу
+INSERT INTO Nature (Name, GrowthTime) VALUES 
+(N'Пшеница', N'Около 2-3 игровых дней'),
+(N'Саженец дуба', N'Случайное время (нужен свет)'),
+(N'Кактус', N'Растет медленно, макс. высота 3 блока'),
+(N'Сахарный тростник', N'Растет только у воды');
+
+-- Добавляем Статистику Игрока
+INSERT INTO PlayerStats (StatName, StatValue) VALUES 
+(N'Максимальное здоровье (HP)', 20),
+(N'Максимальная сытость', 20),
+(N'Базовая броня', 0),
+(N'Слоты инвентаря', 36);
+GO
